@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>基本情報 5問ずつドリル</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f6fb;--card:#fff;--text:#1f2937;--sub:#6b7280;--main:#2f6fed;--ok:#16a34a;--mid:#f59e0b;--ng:#dc2626;--line:#e5e7eb}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6;font-size:16px}
+header{background:var(--main);color:#fff;padding:14px 16px 12px;padding-top:max(14px,env(safe-area-inset-top))}
+header .in{max-width:680px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+header h1{margin:0;font-size:13px;font-weight:600;opacity:.9}
+header .big{font-size:26px;font-weight:800;line-height:1.2}
+header .big small{font-size:14px;font-weight:600}
+header .streak{text-align:right;font-size:13px}
+header .streak b{font-size:20px}
+main{max-width:680px;margin:0 auto;padding:14px 14px 110px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{margin:0 0 8px;font-size:17px}
+.sub{color:var(--sub);font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:var(--main);border-radius:6px}
+.bar.ok>i{background:var(--ok)}
+.bar.ng>i{background:var(--ng)}
+.goal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.goal .n{font-size:34px;font-weight:800;color:var(--main)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:none}
+.q .lb{font-weight:700;margin-bottom:8px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;border:none;cursor:pointer}
+.b{padding:12px 4px;border-radius:10px;background:#eef1f7;color:var(--text);font-weight:700;font-size:15px;min-height:48px}
+.b small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.b.o.on{background:var(--ok);color:#fff}.b.t.on{background:var(--mid);color:#fff}.b.x.on{background:var(--ng);color:#fff}
+.b.on small{color:#fff;opacity:.9}
+.main-btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--main);color:#fff;font-weight:700;font-size:16px;margin-top:10px}
+.main-btn.sec{background:#eef1f7;color:var(--main)}
+.main-btn.danger{background:#fee2e2;color:var(--ng)}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--text)}
+textarea{min-height:90px;font-size:13px}
+.memo{margin-top:8px;display:grid;grid-template-columns:1fr;gap:6px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.fit{flex:none}
+.timer{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.timer button{padding:9px 14px;border-radius:20px;background:#eef1f7;font-weight:700;color:var(--main)}
+.timer .t{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer .t.late{color:var(--ng)}
+.tip{background:#fff7ed;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px;color:#9a3412}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;padding:9px 0 8px;font-size:12px;color:var(--sub);font-weight:600}
+nav button span{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--main)}
+nav .badge{display:inline-block;background:var(--ng);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:2px;vertical-align:top}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:none}
+.mini{padding:6px 10px;border-radius:8px;background:#fee2e2;color:var(--ng);font-weight:700;font-size:13px}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;background:#eef1f7;font-size:12px;color:var(--sub);margin-left:6px;font-weight:500}
+.empty{text-align:center;padding:24px 8px;color:var(--sub)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat3 b{display:block;font-size:24px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.show{opacity:.95}
+@media(min-width:700px){main{padding-top:24px}}
+</style>
+</head>
+<body>
+<header><div class="in" id="head"></div></header>
+<main id="app"></main>
+<nav><div class="in" id="tabs"></div></nav>
+<div id="toast"></div>
+
+<script>
+const KEY = 'kihon-drill-v1';
+const CATS = ['基礎理論','アルゴリズム・プログラミング','コンピュータ・ハード','ソフトウェア','データベース','ネットワーク','セキュリティ','システム開発','プロジェクト・サービス管理','経営・法務(ストラテジ)'];
+const STEPS = [1, 3, 7, 14];   // 復習の間隔（日）
+const BATCH = 5;               // 1回の問題数
+
+/* ---------- データ ---------- */
+let S = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.sets) return s; } catch (e) {}
+  return { exam: '2026-12-24', sets: [], q: {}, act: {}, batch: null };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ---------- 日付 ---------- */
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => fmt(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return fmt(d); };
+const daysLeft = () => Math.round((new Date(S.exam + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 問題の集計 ---------- */
+function allIds() {
+  const r = [];
+  S.sets.forEach(s => { for (let n = 1; n <= s.count; n++) r.push(s.id + ':' + n); });
+  return r;
+}
+function label(id) {
+  const [sid, n] = id.split(':');
+  const s = S.sets.find(x => x.id === sid);
+  return (s ? s.name : '(削除済み)') + ' 問' + n;
+}
+const unseenIds = () => allIds().filter(id => !S.q[id]);
+const firstToday = () => Object.values(S.q).filter(q => q.first === today()).length;
+const dueIds = () => Object.keys(S.q).filter(id => S.q[id].due && S.q[id].due <= today() && allIds().includes(id))
+  .sort((a, b) => S.q[a].due.localeCompare(S.q[b].due));
+
+function plan() {
+  const D = Math.max(1, daysLeft());
+  const un = unseenIds().length, ft = firstToday();
+  const goal = Math.ceil((un + ft) / D);
+  return { D, un, ft, goal, left: Math.max(0, goal - ft) };
+}
+function streak() {
+  let n = 0, i = S.act[today()] ? 0 : 1;
+  while (S.act[addDays(-i)]) { n++; i++; }
+  return n;
+}
+
+/* ---------- 記録 ---------- */
+function rec(id, r) {
+  let q = S.q[id];
+  if (!q) q = S.q[id] = { first: today(), memo: '', cat: '', step: 0, tries: 0 };
+  q.r = r; q.last = today(); q.tries++;
+  if (r === 'o') { q.due = null; }
+  else { q.step = r === 'x' ? 0 : 1; q.due = addDays(STEPS[q.step]); }
+  S.act[today()] = true;
+  save(); render();
+}
+function review(id, r) {
+  const q = S.q[id];
+  q.last = today(); q.tries++;
+  if (r === 'o') {
+    q.step++;
+    if (q.step >= STEPS.length) { q.due = null; q.r = 'o'; toast('定着しました！'); }
+    else { q.due = addDays(STEPS[q.step]); q.r = 't'; toast(STEPS[q.step] + '日後にもう一度出します'); }
+  } else if (r === 't') { q.due = addDays(2); q.r = 't'; }
+  else { q.step = 0; q.due = addDays(1); q.r = 'x'; }
+  S.act[today()] = true;
+  save(); render();
+}
+function setMemo(id, v) { S.q[id].memo = v; save(); }
+function setCat(id, v) { S.q[id].cat = v; save(); }
+
+function newBatch() {
+  const ids = unseenIds().slice(0, BATCH);
+  S.batch = ids.length ? ids : null;
+  save(); render();
+}
+
+/* ---------- タイマー ---------- */
+let tm = null, tleft = 30;
+function startTimer() {
+  stopTimer(); tleft = 30; tick();
+  tm = setInterval(() => { tleft--; tick(); if (tleft <= 0) { stopTimer(); if (navigator.vibrate) navigator.vibrate(200); } }, 1000);
+}
+function stopTimer() { if (tm) clearInterval(tm); tm = null; }
+function tick() {
+  const t = document.getElementById('tv'), m = document.getElementById('tmsg');
+  if (!t) return;
+  t.textContent = tleft + '秒'; t.className = 't' + (tleft <= 0 ? ' late' : '');
+  m.style.display = tleft <= 0 ? 'block' : 'none';
+}
+
+/* ---------- 画面 ---------- */
+let tab = 'today';
+function go(t) { tab = t; stopTimer(); render(); window.scrollTo(0, 0); }
+function toast(msg) {
+  const e = document.getElementById('toast'); e.textContent = msg; e.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 1800);
+}
+
+function qRow(id, mode) {
+  const q = S.q[id], r = q && q.r;
+  const fn = mode === 'review' ? 'review' : 'rec';
+  const btn = (k, t, s) => `<button class="b ${k} ${mode !== 'review' && r === k ? 'on' : ''}" onclick="${fn}('${id}','${k}')">${t}<small>${s}</small></button>`;
+  let memo = '';
+  if (q && (mode === 'review' || r === 't' || r === 'x')) {
+    memo = `<div class="memo">
+      <input type="text" placeholder="一行メモ（どこが分からなかった？自分の言葉で）" value="${esc(q.memo)}" oninput="setMemo('${id}',this.value)">
+      <select onchange="setCat('${id}',this.value)"><option value="">分野（あとで選んでもOK）</option>${CATS.map(c => `<option ${q.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    </div>`;
+  }
+  return `<div class="q"><div class="lb">${esc(label(id))}${q && q.cat ? `<span class="chip">${esc(q.cat)}</span>` : ''}</div>
+    <div class="btns">${btn('o', '○', 'できた')}${btn('t', '△', 'あやふや')}${btn('x', '×', 'わからない')}</div>${memo}</div>`;
+}
+
+const views = {
+  today() {
+    if (!S.sets.length) return `<div class="card"><h2>はじめに</h2>
+      <p>まず「設定」で、解く過去問を登録してください。</p>
+      <p class="sub">例：「令和6年 科目A」60問、「令和6年 科目B」20問。</p>
+      <button class="main-btn" onclick="go('set')">設定へ進む</button></div>`;
+    const p = plan();
+    if (S.batch && S.batch.some(id => !allIds().includes(id))) S.batch = null;
+    if (!S.batch && p.un > 0 && p.left > 0) { S.batch = unseenIds().slice(0, BATCH); save(); }
+    const doneAll = p.un === 0;
+    const pct = Math.min(100, Math.round(p.ft / Math.max(1, p.goal) * 100));
+    let h = `<div class="card"><div class="goal"><span class="sub">今日の目標</span><span class="n">${p.goal}</span><span>問</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="sub">今日 ${p.ft} 問 解いた／あと ${p.left} 問（残り ${p.un} 問を ${p.D} 日で）</div></div>`;
+    const due = dueIds().length;
+    if (due) h += `<div class="card" onclick="go('rev')" style="cursor:pointer"><b>🔁 復習が ${due} 問 たまっています</b><div class="sub">タップして復習へ（1問ずつ短く）</div></div>`;
+    if (doneAll) {
+      h += `<div class="card empty">🎉 登録した問題は全部解きました！<br>復習と、新しい過去問の追加をしましょう。</div>`;
+    } else if (S.batch) {
+      const allAns = S.batch.every(id => S.q[id]);
+      h += `<div class="card"><h2>この ${S.batch.length} 問だけやる</h2>
+        <div class="sub">過去問道場で解いて、結果をタッチしてください。</div>
+        <div class="timer"><button onclick="startTimer()">⏱ 30秒タイマー</button><span id="tv" class="t">30秒</span></div>
+        <div class="tip" id="tmsg" style="display:none">時間です。考えるのをやめて、答えと解説を読みましょう。読んで分かればそれで十分です。</div>
+        ${S.batch.map(id => qRow(id, 'new')).join('')}
+        ${allAns ? `<button class="main-btn" onclick="newBatch()">${p.left > 0 ? '次の5問へ' : '今日の目標は達成！もう5問やる'}</button>` : ''}</div>`;
+    } else {
+      h += `<div class="card empty">🎉 今日の目標は達成です！<button class="main-btn" onclick="newBatch()">もう5問やる</button></div>`;
+    }
+    return h;
+  },
+
+  rev() {
+    const ids = dueIds();
+    if (!ids.length) return `<div class="card empty">✅ 今日の復習はありません。<div class="sub">間違えた問題は 1→3→7→14 日後に出ます。</div></div>`;
+    return `<div class="card"><h2>復習 ${ids.length} 問</h2><div class="sub">メモを見て思い出せるか確かめます。長い問題文は読み直さなくてOK。</div></div>` +
+      ids.slice(0, 10).map(id => `<div class="card" style="padding:4px 16px 14px">${qRow(id, 'review')}</div>`).join('') +
+      (ids.length > 10 ? `<div class="sub" style="text-align:center">残り ${ids.length - 10} 問は、終わると出ます</div>` : '');
+  },
+
+  stat() {
+    const ids = allIds(), qs = ids.filter(i => S.q[i]).map(i => S.q[i]);
+    const o = qs.filter(q => q.r === 'o').length, weak = qs.filter(q => q.due).length;
+    const total = ids.length || 1;
+    let h = `<div class="card"><h2>進み具合</h2>
+      <div class="bar"><i style="width:${Math.round(qs.length / total * 100)}%"></i></div>
+      <div class="sub">${qs.length} / ${ids.length} 問 解きました</div>
+      <div class="stat3" style="margin-top:12px"><div><b style="color:var(--ok)">${o}</b>できた</div><div><b style="color:var(--mid)">${weak}</b>復習中</div><div><b>${ids.length - qs.length}</b>未着手</div></div></div>`;
+    h += `<div class="card"><h2>過去問ごと</h2>${S.sets.length ? S.sets.map(s => {
+      const d = Array.from({length: s.count}, (_, i) => S.q[s.id + ':' + (i + 1)]).filter(Boolean).length;
+      return `<div style="margin-top:8px">${esc(s.name)} <span class="sub">${d}/${s.count}</span><div class="bar"><i style="width:${Math.round(d / s.count * 100)}%"></i></div></div>`;
+    }).join('') : '<div class="sub">まだ登録がありません</div>'}</div>`;
+    const cnt = {}; Object.values(S.q).forEach(q => { if (q.cat && q.due) cnt[q.cat] = (cnt[q.cat] || 0) + 1; });
+    const rank = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+    const max = rank.length ? rank[0][1] : 1;
+    h += `<div class="card"><h2>苦手な分野（復習中の数）</h2>${rank.length ? rank.map(([c, n]) =>
+      `<div style="margin-top:8px">${esc(c)} <span class="sub">${n}問</span><div class="bar ng"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join('')
+      : '<div class="sub">△や×の問題に分野を選ぶと、ここに出ます。</div>'}</div>`;
+    return h;
+  },
+
+  set() {
+    const y = new Date().getFullYear();
+    return `<div class="card"><h2>試験日</h2>
+      <input type="date" value="${S.exam}" onchange="S.exam=this.value;save();render()">
+      <div class="sub" style="margin-top:6px">あと ${Math.max(0, daysLeft())} 日</div></div>
+    <div class="card"><h2>過去問を追加</h2>
+      <input type="text" id="sn" placeholder="名前（例：令和6年 科目A）">
+      <div class="row" style="margin-top:8px"><input type="number" id="sc" value="60" min="1" max="200"><span class="fit">問</span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="main-btn sec" style="margin:0" onclick="document.getElementById('sc').value=60">科目A=60問</button>
+        <button class="main-btn sec" style="margin:0" onclick="document.getElementById('sc').value=20">科目B=20問</button></div>
+      <div class="sub" style="margin-top:6px">問題数は過去問道場に合わせて書き換えてください。</div>
+      <button class="main-btn" onclick="addSet()">追加する</button></div>
+    <div class="card"><h2>登録済み</h2>${S.sets.length ? S.sets.map(s =>
+      `<div class="setrow"><span>${esc(s.name)} <span class="sub">${s.count}問</span></span><button class="mini" onclick="delSet('${s.id}')">削除</button></div>`).join('')
+      : '<div class="sub">まだありません</div>'}</div>
+    <div class="card"><h2>データの引っ越し（スマホ⇔PC）</h2>
+      <div class="sub">データはこの端末のブラウザに保存されます。別の端末で使うときは、コピーして貼り付けてください。</div>
+      <button class="main-btn sec" onclick="exportData()">データをコピー用に出す</button>
+      <textarea id="io" placeholder="ここに表示／貼り付け"></textarea>
+      <button class="main-btn sec" onclick="importData()">貼り付けたデータを読み込む</button></div>
+    <div class="card"><button class="main-btn danger" style="margin:0" onclick="resetAll()">全データを消す</button></div>`;
+  }
+};
+
+function addSet() {
+  const name = document.getElementById('sn').value.trim(), count = parseInt(document.getElementById('sc').value, 10);
+  if (!name || !(count > 0)) return toast('名前と問題数を入れてください');
+  S.sets.push({ id: 's' + Date.now(), name, count }); S.batch = null; save(); toast('追加しました'); render();
+}
+function delSet(id) {
+  if (!confirm('この過去問と、その記録を消します。よろしいですか？')) return;
+  S.sets = S.sets.filter(s => s.id !== id);
+  Object.keys(S.q).forEach(k => { if (k.split(':')[0] === id) delete S.q[k]; });
+  S.batch = null; save(); render();
+}
+function exportData() { const t = document.getElementById('io'); t.value = JSON.stringify(S); t.select(); try { document.execCommand('copy'); toast('コピーしました'); } catch (e) {} }
+function importData() {
+  try {
+    const d = JSON.parse(document.getElementById('io').value);
+    if (!d.sets || !d.q) throw 0;
+    if (!confirm('今のデータは上書きされます。よろしいですか？')) return;
+    S = d; save(); toast('読み込みました'); render();
+  } catch (e) { toast('データの形が正しくありません'); }
+}
+function resetAll() { if (confirm('本当に全部消しますか？')) { localStorage.removeItem(KEY); S = load(); render(); } }
+
+function render() {
+  const dl = daysLeft();
+  document.getElementById('head').innerHTML = `<div><h1>基本情報 5問ずつドリル</h1>
+    <div class="big">${dl > 0 ? `試験まで あと ${dl}<small> 日</small>` : dl === 0 ? '今日が試験日！' : '試験日を設定してください'}</div></div>
+    <div class="streak">連続<br><b>${streak()}</b> 日</div>`;
+  const due = dueIds().length;
+  const T = [['today', '📝', '今日'], ['rev', '🔁', '復習'], ['stat', '📊', '記録'], ['set', '⚙️', '設定']];
+  document.getElementById('tabs').innerHTML = T.map(([k, i, t]) =>
+    `<button class="${tab === k ? 'on' : ''}" onclick="go('${k}')"><span>${i}</span>${t}${k === 'rev' && due ? `<b class="badge">${due}</b>` : ''}</button>`).join('');
+  document.getElementById('app').innerHTML = views[tab]();
+}
+render();
+</script>
+</body>
+</html>
